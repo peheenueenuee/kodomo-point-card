@@ -3,21 +3,15 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getCheckInTasks } from "@/lib/domain/checkInTask";
+import { getCheckInTasks, CheckInTaskWithId } from "@/lib/domain/checkInTask";
 import { checkIn } from "@/lib/domain/checkIn";
 import { getChildHome } from "@/lib/domain/childHome";
-
-type Task = {
-  id: string;
-  name: string;
-  pointAmount: number;
-};
 
 export default function CheckInPage() {
   const router = useRouter();
   const [childId, setChildId] = useState<string | null>(null);
   const [cardId, setCardId] = useState<string | null>(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [tasks, setTasks] = useState<CheckInTaskWithId[]>([]);
   const [loading, setLoading] = useState(true);
   const [checking, setChecking] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -47,7 +41,7 @@ export default function CheckInPage() {
     load();
   }, [router]);
 
-  async function handleCheckIn(task: Task) {
+  async function handleCheckIn(task: CheckInTaskWithId) {
     if (!childId || !cardId) return;
     setChecking(task.id);
     try {
@@ -55,7 +49,7 @@ export default function CheckInPage() {
         cardId,
         childId,
         checkInTaskId: task.id,
-        taskName: task.name,
+        taskName: task.title,
         pointAmount: task.pointAmount,
       });
       setDone(true);
@@ -101,7 +95,7 @@ export default function CheckInPage() {
             チェックインタスクがありません
           </p>
         ) : (
-          tasks.map((task) => (
+            tasks.map((task) => (
             <button
               key={task.id}
               onClick={() => handleCheckIn(task)}
@@ -109,12 +103,12 @@ export default function CheckInPage() {
               className="w-full flex items-center justify-between p-4 bg-white rounded-xl border hover:border-blue-400 disabled:opacity-50 transition-colors"
             >
               <div className="text-left">
-                <p className="font-medium text-gray-900">{task.name}</p>
+                <p className="font-medium text-gray-900">{task.title}</p>
                 <p className="text-xs text-gray-500 mt-0.5">
                   +{task.pointAmount}ポイント
                 </p>
               </div>
-              <span className="text-2xl">✅</span>
+              <span className="text-2xl">{task.icon || "✅"}</span>
             </button>
           ))
         )}

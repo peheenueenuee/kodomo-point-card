@@ -3,25 +3,29 @@ jest.mock("@/lib/firebase/client", () => ({ db: {} }));
 
 const mockAddDoc = jest.fn();
 const mockGetDocs = jest.fn();
+const mockUpdateDoc = jest.fn();
 const mockCollectionFn = jest.fn(() => ({ _path: "mock-col" }));
 const mockDocFn = jest.fn(() => ({ _path: "mock-ref" }));
 const mockQueryFn = jest.fn((...args: unknown[]) => ({ _type: "query", args }));
 const mockWhere = jest.fn(() => ({ _type: "where" }));
 const mockOrderBy = jest.fn(() => ({ _type: "orderBy" }));
 const mockServerTimestamp = jest.fn(() => ({ _type: "ServerTimestamp" }));
+const mockIncrement = jest.fn((n: number) => ({ _type: "increment", n }));
 
 jest.mock("firebase/firestore", () => ({
   collection: (...args: unknown[]) => mockCollectionFn(...args),
   doc: (...args: unknown[]) => mockDocFn(...args),
   addDoc: (...args: unknown[]) => mockAddDoc(...args),
   getDocs: (...args: unknown[]) => mockGetDocs(...args),
+  updateDoc: (...args: unknown[]) => mockUpdateDoc(...args),
   query: (...args: unknown[]) => mockQueryFn(...args),
   where: (...args: unknown[]) => mockWhere(...args),
   orderBy: (...args: unknown[]) => mockOrderBy(...args),
   serverTimestamp: () => mockServerTimestamp(),
+  increment: (n: number) => mockIncrement(n),
 }));
 
-import { createRedemptionRequest, getRedemptionRequests } from "@/lib/domain/redemption";
+import { createRedemptionRequest, getRedemptionRequests, approveRedemptionRequest, rejectRedemptionRequest } from "@/lib/domain/redemption";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -78,5 +82,42 @@ describe("getRedemptionRequests", () => {
       status: "pending",
       benefitName: "ジュース1本",
     });
+  });
+});
+
+// ─── approveRedemptionRequest ──────────────────────────────────────────────────
+
+describe("approveRedemptionRequest", () => {
+  test("status を approved に更新し membership のポイントを減算する", async () => {
+    mockUpdateDoc.mockResolvedValue(undefined);
+
+    await approveRedemptionRequest({
+      requestId: "req-001",
+      cardId: "card-001",
+      childId: "child-1",
+      pointCost: 50,
+    });
+
+    expect(mockUpdateDoc).toHaveBeenCalledTimes(2);
+    // 1回目: redemptionRequest の status 更新
+    const [, reqData] = mockUpdateDoc.mock.calls[0];
+    expect(reqData).toMatchObject({ status: "approved" });
+    // 2回目: membership のポイント減算
+    const [, membershipData] = mockUpdateDoc.mock.calls[1];
+    expect(membershipData).toMatchObject({ pointBalance: { _type: "increment", n: -50 } });
+  });
+});
+
+// ─── rejectRedemptionRequest ───────────────────────────────────────────────────
+
+describe("rejectRedemptionRequest", () => {
+  test("status を rejected に更新する", async () => {
+    mockUpdateDoc.mockResolvedValueOnce(undefined);
+
+    await rejectRedemptionRequest("req-001");
+
+    expect(mockUpdateDoc).toHaveBeenCalledTimes(1);
+    const [, reqData] = mockUpdateDoc.mock.calls[0];
+    expect(reqData).toMatchObject({ status: "rejected" });
   });
 });

@@ -25,8 +25,7 @@ if (
   if (!db._settings?.host?.includes("localhost")) {
     connectFirestoreEmulator(db, "localhost", 8181);
   }
-  // @ts-expect-error emulatorConfig は内部プロパティ
-  if (!auth.emulatorConfig) {
+  if (!(auth as any).emulatorConfig) {
     connectAuthEmulator(auth, "http://localhost:9099", { disableWarnings: true });
   }
 }

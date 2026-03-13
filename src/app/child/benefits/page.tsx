@@ -4,19 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getChildHome } from "@/lib/domain/childHome";
-import { getBenefits } from "@/lib/domain/benefit";
-
-type Benefit = {
-  id: string;
-  name: string;
-  pointCost: number;
-  description?: string;
-  stock?: number;
-};
+import { getBenefits, BenefitWithId } from "@/lib/domain/benefit";
 
 export default function ChildBenefitsPage() {
   const router = useRouter();
-  const [benefits, setBenefits] = useState<Benefit[]>([]);
+  const [benefits, setBenefits] = useState<BenefitWithId[]>([]);
   const [pointBalance, setPointBalance] = useState<number | null>(null);
   const [cardId, setCardId] = useState<string | null>(null);
   const [childId, setChildId] = useState<string | null>(null);
@@ -35,7 +27,7 @@ export default function ChildBenefitsPage() {
       setPointBalance(home.pointBalance);
 
       const benefitList = await getBenefits(home.activeCardId);
-      setBenefits(benefitList as Benefit[]);
+      setBenefits(benefitList);
       setLoading(false);
     }
     load();
@@ -68,8 +60,8 @@ export default function ChildBenefitsPage() {
           <p className="text-center text-gray-500 text-sm py-12">特典がありません</p>
         ) : (
           benefits.map((benefit) => {
-            const canRedeem = pointBalance !== null && pointBalance >= benefit.pointCost;
-            const outOfStock = benefit.stock !== undefined && benefit.stock <= 0;
+            const canRedeem = pointBalance !== null && pointBalance >= benefit.requiredPoints;
+            const outOfStock = !benefit.isActive; // isActiveを在庫の代わりに使う
             return (
               <div
                 key={benefit.id}
@@ -77,12 +69,12 @@ export default function ChildBenefitsPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
-                    <p className="font-medium text-gray-900">{benefit.name}</p>
+                    <p className="font-medium text-gray-900">{benefit.title}</p>
                     {benefit.description && (
                       <p className="text-xs text-gray-500 mt-1">{benefit.description}</p>
                     )}
                     <p className="text-sm font-bold text-blue-600 mt-2">
-                      {benefit.pointCost.toLocaleString()}pt
+                      {benefit.requiredPoints.toLocaleString()}pt
                     </p>
                   </div>
                   <Link
@@ -93,7 +85,7 @@ export default function ChildBenefitsPage() {
                         : "bg-gray-200 text-gray-400 pointer-events-none"
                     }`}
                   >
-                    {outOfStock ? "在庫なし" : "交換申請"}
+                    {!benefit.isActive ? "利用不可" : "交換申請"}
                   </Link>
                 </div>
               </div>
