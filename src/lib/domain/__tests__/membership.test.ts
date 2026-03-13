@@ -23,7 +23,7 @@ jest.mock("firebase/firestore", () => ({
   serverTimestamp: () => mockServerTimestamp(),
 }));
 
-import { getMemberships, issueCard } from "@/lib/domain/membership";
+import { getMemberships, issueCard, getMembershipsByChild, switchActiveCard } from "@/lib/domain/membership";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -108,5 +108,52 @@ describe("issueCard", () => {
 
     expect(mockSetDoc).toHaveBeenCalledTimes(1);
     expect(mockUpdateDoc).not.toHaveBeenCalled();
+  });
+});
+
+// ─── getMembershipsByChild ─────────────────────────────────────────────────────
+
+describe("getMembershipsByChild", () => {
+  test("子供が参加している membership 一覧とカード名を返す", async () => {
+    // card-001 の membership
+    mockGetDoc.mockResolvedValueOnce({
+      exists: () => true,
+      data: () => ({ childId: "child-1", cardId: "card-001", pointBalance: 50, isActive: true }),
+    });
+    // card-001 のカード情報
+    mockGetDoc.mockResolvedValueOnce({
+      exists: () => true,
+      data: () => ({ name: "スタンプカードA" }),
+    });
+
+    const memberships = await getMembershipsByChild("child-1", ["card-001"]);
+
+    expect(memberships).toHaveLength(1);
+    expect(memberships[0]).toMatchObject({
+      cardId: "card-001",
+      cardName: "スタンプカードA",
+      pointBalance: 50,
+      isActive: true,
+    });
+  });
+
+  test("参加カードがない場合は空配列を返す", async () => {
+    const result = await getMembershipsByChild("child-1", []);
+    expect(result).toEqual([]);
+  });
+});
+
+// ─── switchActiveCard ──────────────────────────────────────────────────────────
+
+describe("switchActiveCard", () => {
+  test("activeCardId を更新する", async () => {
+    mockUpdateDoc.mockResolvedValueOnce(undefined);
+
+    await switchActiveCard("child-1", "card-002");
+
+    expect(mockUpdateDoc).toHaveBeenCalledWith(
+      expect.anything(),
+      { activeCardId: "card-002", updatedAt: expect.anything() }
+    );
   });
 });

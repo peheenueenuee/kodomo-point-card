@@ -46,6 +46,40 @@ export async function getMemberships(
   return results;
 }
 
+export type MembershipWithCard = {
+  cardId: string;
+  cardName: string;
+  pointBalance: number;
+  isActive: boolean;
+};
+
+export async function getMembershipsByChild(
+  childId: string,
+  cardIds: string[]
+): Promise<MembershipWithCard[]> {
+  if (cardIds.length === 0) return [];
+
+  const results = await Promise.all(
+    cardIds.map(async (cardId) => {
+      const membershipSnap = await getDoc(doc(db, `pointCards/${cardId}/memberships`, childId));
+      if (!membershipSnap.exists()) return null;
+      const data = membershipSnap.data() as { pointBalance: number; isActive: boolean };
+
+      const cardSnap = await getDoc(doc(db, "pointCards", cardId));
+      const cardName = cardSnap.exists() ? (cardSnap.data().name as string) : "不明";
+
+      return { cardId, cardName, pointBalance: data.pointBalance, isActive: data.isActive };
+    })
+  );
+
+  return results.filter((r): r is MembershipWithCard => r !== null);
+}
+
+export async function switchActiveCard(childId: string, cardId: string): Promise<void> {
+  const childRef = doc(db, "children", childId);
+  await updateDoc(childRef, { activeCardId: cardId, updatedAt: serverTimestamp() });
+}
+
 export async function issueCard(cardId: string, childId: string): Promise<void> {
   const membershipRef = doc(db, `pointCards/${cardId}/memberships`, childId);
   await setDoc(membershipRef, {

@@ -135,6 +135,16 @@ export default function ChildDetailPage() {
               <p className="text-xs text-gray-500">ポイントカードを発行する</p>
             </div>
           </Link>
+          <Link
+            href={`/parent/children/${childId}/switch-card`}
+            className="flex items-center gap-3 p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+          >
+            <span className="text-2xl">🔄</span>
+            <div>
+              <p className="font-medium text-gray-900">アクティブカード切り替え</p>
+              <p className="text-xs text-gray-500">使用するカードを変更する</p>
+            </div>
+          </Link>
         </div>
 
         {/* ポイント履歴 */}
