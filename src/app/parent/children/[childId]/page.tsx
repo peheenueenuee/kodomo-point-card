@@ -114,16 +114,28 @@ export default function ChildDetailPage() {
         </div>
 
         {/* アクション */}
-        <Link
-          href={`/parent/children/${childId}/give-point`}
-          className="flex items-center gap-3 p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
-        >
-          <span className="text-2xl">🎯</span>
-          <div>
-            <p className="font-medium text-gray-900">手動ポイント付与</p>
-            <p className="text-xs text-gray-500">ポイントを直接付与する</p>
-          </div>
-        </Link>
+        <div className="space-y-2">
+          <Link
+            href={`/parent/children/${childId}/give-point`}
+            className="flex items-center gap-3 p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+          >
+            <span className="text-2xl">🎯</span>
+            <div>
+              <p className="font-medium text-gray-900">手動ポイント付与</p>
+              <p className="text-xs text-gray-500">ポイントを直接付与する</p>
+            </div>
+          </Link>
+          <Link
+            href={`/parent/children/${childId}/issue-card`}
+            className="flex items-center gap-3 p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+          >
+            <span className="text-2xl">💳</span>
+            <div>
+              <p className="font-medium text-gray-900">カード発行</p>
+              <p className="text-xs text-gray-500">ポイントカードを発行する</p>
+            </div>
+          </Link>
+        </div>
 
         {/* ポイント履歴 */}
         <section>

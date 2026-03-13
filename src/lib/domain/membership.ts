@@ -3,8 +3,11 @@ import {
   doc,
   getDocs,
   getDoc,
+  setDoc,
+  updateDoc,
   query,
   orderBy,
+  serverTimestamp,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 
@@ -41,4 +44,21 @@ export async function getMemberships(
   );
 
   return results;
+}
+
+export async function issueCard(cardId: string, childId: string): Promise<void> {
+  const membershipRef = doc(db, `pointCards/${cardId}/memberships`, childId);
+  await setDoc(membershipRef, {
+    childId,
+    cardId,
+    pointBalance: 0,
+    isActive: true,
+    joinedAt: serverTimestamp(),
+  });
+
+  const childRef = doc(db, "children", childId);
+  const childSnap = await getDoc(childRef);
+  if (childSnap.exists() && !childSnap.data().activeCardId) {
+    await updateDoc(childRef, { activeCardId: cardId, updatedAt: serverTimestamp() });
+  }
 }
