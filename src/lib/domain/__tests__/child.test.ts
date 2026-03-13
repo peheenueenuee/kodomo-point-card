@@ -24,7 +24,12 @@ jest.mock("firebase/firestore", () => ({
   arrayUnion: (...args: unknown[]) => mockArrayUnion(...args),
 }));
 
-import { createChild, validateChildName, getChildrenByParent } from "@/lib/domain/child";
+import {
+  createChild,
+  validateChildName,
+  getChildrenByParent,
+  getChildrenWithBalance,
+} from "@/lib/domain/child";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -120,5 +125,65 @@ describe("getChildrenByParent", () => {
     const children = await getChildrenByParent("parent-alice");
 
     expect(children).toEqual([]);
+  });
+});
+
+// ─── getChildrenWithBalance ───────────────────────────────────────────────────
+
+describe("getChildrenWithBalance", () => {
+  test("activeCardId がある子供はポイント残高を返す", async () => {
+    // 保護者ドキュメント
+    mockGetDoc
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ childIds: ["child-1"] }),
+      })
+      // 子供ドキュメント
+      .mockResolvedValueOnce({
+        exists: () => true,
+        id: "child-1",
+        data: () => ({
+          displayName: "太郎",
+          parentIds: ["parent-alice"],
+          activeCardId: "card-001",
+          colorTheme: "default",
+        }),
+      })
+      // membership ドキュメント（cardId/memberships に childId で検索）
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ pointBalance: 150 }),
+      });
+
+    const result = await getChildrenWithBalance("parent-alice");
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({
+      id: "child-1",
+      displayName: "太郎",
+      pointBalance: 150,
+    });
+  });
+
+  test("activeCardId が null の子供は pointBalance=null を返す", async () => {
+    mockGetDoc
+      .mockResolvedValueOnce({
+        exists: () => true,
+        data: () => ({ childIds: ["child-1"] }),
+      })
+      .mockResolvedValueOnce({
+        exists: () => true,
+        id: "child-1",
+        data: () => ({
+          displayName: "太郎",
+          parentIds: ["parent-alice"],
+          activeCardId: null,
+          colorTheme: "default",
+        }),
+      });
+
+    const result = await getChildrenWithBalance("parent-alice");
+
+    expect(result[0].pointBalance).toBeNull();
   });
 });

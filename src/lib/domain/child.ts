@@ -16,6 +16,10 @@ export type ChildWithId = {
   colorTheme: string;
 };
 
+export type ChildWithBalance = ChildWithId & {
+  pointBalance: number | null;
+};
+
 // ─── バリデーション ────────────────────────────────────────────────────────────
 
 export function validateChildName(name: string): string | null {
@@ -72,4 +76,37 @@ export async function getChildrenByParent(
       id: snap.id,
       ...(snap.data() as Omit<ChildWithId, "id">),
     }));
+}
+
+// ─── getChildrenWithBalance ───────────────────────────────────────────────────
+
+export async function getChildrenWithBalance(
+  parentUserId: string
+): Promise<ChildWithBalance[]> {
+  const children = await getChildrenByParent(parentUserId);
+
+  const results = await Promise.all(
+    children.map(async (child) => {
+      if (!child.activeCardId) {
+        return { ...child, pointBalance: null };
+      }
+
+      // membership ドキュメント: /pointCards/{cardId}/memberships/{membershipId}
+      // membershipId は childId と同じ規則で特定できないため、
+      // childId で membership を検索する簡易実装として
+      // /pointCards/{activeCardId}/memberships/{childId} のパスを試みる
+      const membershipSnap = await getDoc(
+        doc(db, `pointCards/${child.activeCardId}/memberships`, child.id)
+      );
+
+      if (!membershipSnap.exists()) {
+        return { ...child, pointBalance: null };
+      }
+
+      const { pointBalance } = membershipSnap.data() as { pointBalance: number };
+      return { ...child, pointBalance };
+    })
+  );
+
+  return results;
 }
