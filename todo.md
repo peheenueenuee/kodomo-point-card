@@ -1,10 +1,10 @@
 # 子供向けポイントカード 実装 TODO
 
 ## 現在やっていること
-- T805: Cloudflare Pages デプロイ設定
+- 完了！（全タスク終了）
 
 ## 次にやること
-- 完了！（全タスク終了）
+- Cloudflare Pages 実環境デプロイ
 
 ---
 
@@ -89,7 +89,7 @@
 | T802 | レスポンシブ対応 | ✅ 完了 |
 | T803 | エラーハンドリング統一 | ✅ 完了 |
 | T804 | Firestore Security Rules 完成 | ✅ 完了 |
-| T805 | Cloudflare Pages デプロイ設定 | ⬜ 未着手 |
+| T805 | Cloudflare Pages デプロイ設定 | ✅ 完了 |
 
 ---
 

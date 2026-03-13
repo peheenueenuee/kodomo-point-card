@@ -3,6 +3,8 @@ import { verifyChildLoginToken } from "@/lib/domain/childLogin";
 import { db } from "@/lib/firebase/client";
 import { doc, getDoc } from "firebase/firestore";
 
+export const runtime = "edge";
+
 const SESSION_COOKIE_NAME = "child_session";
 const SESSION_MAX_AGE = 7 * 24 * 60 * 60; // 1週間（秒）
 
