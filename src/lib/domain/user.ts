@@ -1,4 +1,4 @@
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import type { UserDocument } from "@/types/firestore";
 
@@ -16,6 +16,17 @@ export async function createUserDocument(
     childIds: [],
     managedCardIds: [],
     createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function updateUserRoles(
+  userId: string,
+  roles: { isParent: boolean; isStaff: boolean }
+): Promise<void> {
+  const userRef = doc(db, "users", userId);
+  await updateDoc(userRef, {
+    ...roles,
     updatedAt: serverTimestamp(),
   });
 }

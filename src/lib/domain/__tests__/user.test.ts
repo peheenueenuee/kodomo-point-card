@@ -3,6 +3,7 @@ jest.mock("@/lib/firebase/client", () => ({ db: {} }));
 
 const mockSetDoc = jest.fn();
 const mockGetDoc = jest.fn();
+const mockUpdateDoc = jest.fn();
 const mockDocFn = jest.fn((_, path, id) => ({ path, id }));
 const mockServerTimestamp = jest.fn(() => ({ _type: "ServerTimestamp" }));
 
@@ -10,10 +11,15 @@ jest.mock("firebase/firestore", () => ({
   doc: (...args: unknown[]) => mockDocFn(...args),
   setDoc: (...args: unknown[]) => mockSetDoc(...args),
   getDoc: (...args: unknown[]) => mockGetDoc(...args),
+  updateDoc: (...args: unknown[]) => mockUpdateDoc(...args),
   serverTimestamp: () => mockServerTimestamp(),
 }));
 
-import { createUserDocument, getUserDocument } from "@/lib/domain/user";
+import {
+  createUserDocument,
+  getUserDocument,
+  updateUserRoles,
+} from "@/lib/domain/user";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -81,5 +87,36 @@ describe("getUserDocument", () => {
     const result = await getUserDocument("user-alice");
 
     expect(result).toBeNull();
+  });
+});
+
+// ─── updateUserRoles ──────────────────────────────────────────────────────────
+
+describe("updateUserRoles", () => {
+  test("isParent と isStaff を updateDoc で更新する", async () => {
+    mockUpdateDoc.mockResolvedValueOnce(undefined);
+
+    await updateUserRoles("user-alice", { isParent: true, isStaff: false });
+
+    expect(mockUpdateDoc).toHaveBeenCalledTimes(1);
+    const [, data] = mockUpdateDoc.mock.calls[0];
+    expect(data).toMatchObject({ isParent: true, isStaff: false });
+  });
+
+  test("両方 true の設定も正しく更新できる", async () => {
+    mockUpdateDoc.mockResolvedValueOnce(undefined);
+
+    await updateUserRoles("user-alice", { isParent: true, isStaff: true });
+
+    const [, data] = mockUpdateDoc.mock.calls[0];
+    expect(data).toMatchObject({ isParent: true, isStaff: true });
+  });
+
+  test("updateDoc が失敗した場合はエラーをスローする", async () => {
+    mockUpdateDoc.mockRejectedValueOnce(new Error("Update failed"));
+
+    await expect(
+      updateUserRoles("user-alice", { isParent: true, isStaff: false })
+    ).rejects.toThrow("Update failed");
   });
 });
