@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getRedemptionRequests, RedemptionRequest } from "@/lib/domain/redemption";
+import { getRedemptionRequests, cancelRedemptionRequest, RedemptionRequest } from "@/lib/domain/redemption";
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   pending: { label: "申請中", color: "text-yellow-600 bg-yellow-50" },
@@ -16,6 +16,7 @@ export default function RedemptionsPage() {
   const router = useRouter();
   const [requests, setRequests] = useState<RedemptionRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -29,6 +30,18 @@ export default function RedemptionsPage() {
     }
     load();
   }, [router]);
+
+  async function handleCancel(requestId: string) {
+    setCancelling(requestId);
+    try {
+      await cancelRedemptionRequest(requestId);
+      setRequests((prev) => prev.map((r) => r.id === requestId ? { ...r, status: "cancelled" as const } : r));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setCancelling(null);
+    }
+  }
 
   if (loading) {
     return (
@@ -58,14 +71,25 @@ export default function RedemptionsPage() {
           requests.map((req) => {
             const status = STATUS_LABELS[req.status] ?? { label: req.status, color: "text-gray-500 bg-gray-50" };
             return (
-              <div key={req.id} className="bg-white rounded-xl border p-4 flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-gray-900">{req.benefitName}</p>
-                  <p className="text-sm text-blue-600 mt-0.5">{req.pointCost.toLocaleString()}pt</p>
+              <div key={req.id} className="bg-white rounded-xl border p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium text-gray-900">{req.benefitName}</p>
+                    <p className="text-sm text-blue-600 mt-0.5">{req.pointCost.toLocaleString()}pt</p>
+                  </div>
+                  <span className={`text-xs font-medium px-2 py-1 rounded-full ${status.color}`}>
+                    {status.label}
+                  </span>
                 </div>
-                <span className={`text-xs font-medium px-2 py-1 rounded-full ${status.color}`}>
-                  {status.label}
-                </span>
+                {req.status === "pending" && (
+                  <button
+                    onClick={() => handleCancel(req.id)}
+                    disabled={cancelling !== null}
+                    className="mt-2 text-xs text-gray-400 hover:text-red-400 disabled:opacity-50"
+                  >
+                    {cancelling === req.id ? "キャンセル中..." : "キャンセルする"}
+                  </button>
+                )}
               </div>
             );
           })

@@ -25,7 +25,7 @@ jest.mock("firebase/firestore", () => ({
   increment: (n: number) => mockIncrement(n),
 }));
 
-import { createRedemptionRequest, getRedemptionRequests, approveRedemptionRequest, rejectRedemptionRequest } from "@/lib/domain/redemption";
+import { createRedemptionRequest, getRedemptionRequests, approveRedemptionRequest, rejectRedemptionRequest, cancelRedemptionRequest } from "@/lib/domain/redemption";
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -119,5 +119,19 @@ describe("rejectRedemptionRequest", () => {
     expect(mockUpdateDoc).toHaveBeenCalledTimes(1);
     const [, reqData] = mockUpdateDoc.mock.calls[0];
     expect(reqData).toMatchObject({ status: "rejected" });
+  });
+});
+
+// ─── cancelRedemptionRequest ───────────────────────────────────────────────────
+
+describe("cancelRedemptionRequest", () => {
+  test("status を cancelled に更新する", async () => {
+    mockUpdateDoc.mockResolvedValueOnce(undefined);
+
+    await cancelRedemptionRequest("req-001");
+
+    expect(mockUpdateDoc).toHaveBeenCalledTimes(1);
+    const [, reqData] = mockUpdateDoc.mock.calls[0];
+    expect(reqData).toMatchObject({ status: "cancelled" });
   });
 });

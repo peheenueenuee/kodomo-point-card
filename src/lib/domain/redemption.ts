@@ -78,6 +78,13 @@ export async function rejectRedemptionRequest(requestId: string): Promise<void> 
   });
 }
 
+export async function cancelRedemptionRequest(requestId: string): Promise<void> {
+  await updateDoc(doc(db, "redemptionRequests", requestId), {
+    status: "cancelled",
+    updatedAt: serverTimestamp(),
+  });
+}
+
 export async function getRedemptionRequestsByCard(cardId: string): Promise<RedemptionRequest[]> {
   const q = query(
     collection(db, "redemptionRequests"),
