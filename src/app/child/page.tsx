@@ -34,7 +34,7 @@ export default async function ChildHomePage() {
 
       <div className="max-w-sm mx-auto p-4 space-y-4">
         {/* ポイント残高カード */}
-        <div className="bg-blue-600 text-white rounded-2xl p-6 text-center shadow-md">
+        <div className="bg-blue-600 text-white rounded-2xl p-6 text-center shadow-xl ring-4 ring-blue-300/30">
           {home.activeCardId ? (
             <>
               <p className="text-sm opacity-80 mb-1">{home.cardName ?? "ポイントカード"}</p>
@@ -59,21 +59,21 @@ export default async function ChildHomePage() {
           <div className="grid grid-cols-3 gap-3">
             <Link
               href="/child/checkin"
-              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 active:scale-95 transition-all duration-150"
             >
               <span className="text-3xl mb-1">✅</span>
               <span className="text-sm font-medium text-gray-800">チェックイン</span>
             </Link>
             <Link
               href="/child/benefits"
-              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 active:scale-95 transition-all duration-150"
             >
               <span className="text-3xl mb-1">🎁</span>
               <span className="text-sm font-medium text-gray-800">特典</span>
             </Link>
             <Link
               href="/child/calendar"
-              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 active:scale-95 transition-all duration-150"
             >
               <span className="text-3xl mb-1">📅</span>
               <span className="text-sm font-medium text-gray-800">出席</span>

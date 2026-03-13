@@ -100,7 +100,7 @@ export default function CheckInPage() {
               key={task.id}
               onClick={() => handleCheckIn(task)}
               disabled={checking !== null}
-              className="w-full flex items-center justify-between p-4 bg-white rounded-xl border hover:border-blue-400 disabled:opacity-50 transition-colors"
+              className="w-full flex items-center justify-between p-4 bg-white rounded-xl border hover:border-blue-400 active:scale-95 active:bg-blue-50 disabled:opacity-50 transition-all duration-150"
             >
               <div className="text-left">
                 <p className="font-medium text-gray-900">{task.title}</p>
