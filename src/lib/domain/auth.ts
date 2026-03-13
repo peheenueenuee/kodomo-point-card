@@ -6,6 +6,7 @@ import {
   AuthError,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase/client";
+import { createUserDocument } from "@/lib/domain/user";
 
 // ─── バリデーション型 ─────────────────────────────────────────────────────────
 
@@ -105,6 +106,7 @@ export async function signUp(
       password
     );
     await updateProfile(credential.user, { displayName });
+    await createUserDocument(credential.user.uid, displayName, email);
     return { error: null };
   } catch (e) {
     return { error: mapAuthError(e as AuthError) };
