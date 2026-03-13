@@ -1,11 +1,10 @@
 # 子供向けポイントカード 実装 TODO
 
 ## 現在やっていること
-- T005: Firestore Security Rules 初期設定
+- T101: 保護者/スタッフ 認証実装
 
 ## 次にやること
-- T101: 保護者/スタッフ 認証実装
-- T102: ユーザードキュメント作成
+- T102: ユーザードキュメント作成（サインアップ時）
 
 ---
 
@@ -18,7 +17,7 @@
 | T002 | Firebase プロジェクト設定 | ✅ 完了 |
 | T003 | テスト環境構築（Jest + Testing Library + Firebase Emulator） | ✅ 完了 |
 | T004 | Firestore 型定義（TypeScript interface + Zod スキーマ） | ✅ 完了 |
-| T005 | Firestore Security Rules 初期設定 | 🔄 進行中 |
+| T005 | Firestore Security Rules 初期設定 | ✅ 完了 |
 
 ### Phase 1: 認証基盤
 | ID | タスク名 | 状態 |

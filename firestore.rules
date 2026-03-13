@@ -1,7 +1,123 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // T005/T804 で本格実装予定
+
+    // ─── ヘルパー関数 ────────────────────────────────────────────────────────
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isUser(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function cardData(cardId) {
+      return get(/databases/$(database)/documents/pointCards/$(cardId)).data;
+    }
+
+    function isCardOwner(cardId) {
+      return isAuthenticated() &&
+        request.auth.uid in cardData(cardId).ownerUserIds;
+    }
+
+    function childData(childId) {
+      return get(/databases/$(database)/documents/children/$(childId)).data;
+    }
+
+    function isChildParent(childId) {
+      return isAuthenticated() &&
+        request.auth.uid in childData(childId).parentIds;
+    }
+
+    // ─── /users/{userId} ─────────────────────────────────────────────────────
+    // 本人のみ読み書き可
+
+    match /users/{userId} {
+      allow read, write: if isUser(userId);
+    }
+
+    // ─── /children/{childId} ─────────────────────────────────────────────────
+    // parentIds に含まれる保護者のみ読み書き可
+    // create 時は request.resource で判定（resource がまだ存在しない）
+
+    match /children/{childId} {
+      allow read, update, delete: if isAuthenticated() &&
+        request.auth.uid in resource.data.parentIds;
+      allow create: if isAuthenticated() &&
+        request.auth.uid in request.resource.data.parentIds;
+    }
+
+    // ─── /childLoginTokens/{tokenId} ─────────────────────────────────────────
+    // 発行者のみ read、issuedBy == 自分 で create のみ可
+
+    match /childLoginTokens/{tokenId} {
+      allow read: if isAuthenticated() &&
+        resource.data.issuedBy == request.auth.uid;
+      allow create: if isAuthenticated() &&
+        request.resource.data.issuedBy == request.auth.uid;
+    }
+
+    // ─── /pointCards/{cardId} ────────────────────────────────────────────────
+    // ownerUserIds に含まれるユーザーのみ読み書き可
+
+    match /pointCards/{cardId} {
+      allow read, update, delete: if isAuthenticated() &&
+        request.auth.uid in resource.data.ownerUserIds;
+      allow create: if isAuthenticated() &&
+        request.auth.uid in request.resource.data.ownerUserIds;
+
+      // チェックインタスク: カードオーナーのみ
+      match /checkInTasks/{taskId} {
+        allow read, write: if isCardOwner(cardId);
+      }
+
+      // ポイントチケット: カードオーナーのみ
+      match /pointTickets/{ticketId} {
+        allow read, write: if isCardOwner(cardId);
+      }
+
+      // 特典: カードオーナーのみ
+      match /benefits/{benefitId} {
+        allow read, write: if isCardOwner(cardId);
+      }
+
+      // メンバーシップ: カードオーナーは読み書き、子供の保護者は読み取りのみ
+      match /memberships/{membershipId} {
+        allow read: if isCardOwner(cardId) ||
+          isChildParent(resource.data.childId);
+        allow write: if isCardOwner(cardId);
+
+        // ポイントログ: カードオーナーまたは子供の保護者が読み取り可
+        // 書き込みは Cloud Functions (Admin SDK) のみ → クライアントからは全拒否
+        match /pointLogs/{logId} {
+          allow read: if isCardOwner(cardId) ||
+            isChildParent(
+              get(/databases/$(database)/documents/pointCards/$(cardId)/memberships/$(membershipId)).data.childId
+            );
+          allow write: if false;
+        }
+      }
+    }
+
+    // ─── /redemptionRequests/{requestId} ─────────────────────────────────────
+    // read: カードオーナーまたは子供の保護者
+    // create: 子供の保護者が pending 状態でのみ作成可
+    // update: カードオーナーのみ（承認/キャンセル処理）
+
+    match /redemptionRequests/{requestId} {
+      allow read: if isAuthenticated() && (
+        isCardOwner(resource.data.cardId) ||
+        isChildParent(resource.data.childId)
+      );
+      allow create: if isAuthenticated() &&
+        isChildParent(request.resource.data.childId) &&
+        request.resource.data.status == 'pending';
+      allow update: if isAuthenticated() &&
+        isCardOwner(resource.data.cardId);
+    }
+
+    // ─── デフォルト全拒否 ─────────────────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;
     }
