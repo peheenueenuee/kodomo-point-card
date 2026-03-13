@@ -23,7 +23,7 @@ if (
   // 既に接続済みの場合は再接続しない
   // @ts-expect-error emulatorConfig は内部プロパティ
   if (!db._settings?.host?.includes("localhost")) {
-    connectFirestoreEmulator(db, "localhost", 8080);
+    connectFirestoreEmulator(db, "localhost", 8181);
   }
   // @ts-expect-error emulatorConfig は内部プロパティ
   if (!auth.emulatorConfig) {
