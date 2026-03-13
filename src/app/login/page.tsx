@@ -3,9 +3,12 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { signIn, validateSignInInput } from "@/lib/domain/auth";
+import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 
 export default function LoginPage() {
   const router = useRouter();
+  // 認証済みなら /dashboard へリダイレクト
+  useAuthRedirect({ requireAuth: false });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
