@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 import { issueCard } from "@/lib/domain/membership";
+import { ErrorMessage } from "@/components/ErrorMessage";
 
 export default function IssueCardPage() {
   const { loading } = useAuthRedirect({ requireAuth: true });
@@ -69,9 +70,7 @@ export default function IssueCardPage() {
             />
           </div>
 
-          {error && (
-            <p className="text-sm text-red-500">{error}</p>
-          )}
+          {error && <ErrorMessage message={error} />}
 
           <button
             type="submit"
