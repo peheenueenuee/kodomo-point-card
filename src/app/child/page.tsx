@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { getChildHome } from "@/lib/domain/childHome";
 
 const SESSION_COOKIE_NAME = "child_session";
 
@@ -11,15 +13,62 @@ export default async function ChildHomePage() {
     redirect("/child-login/expired");
   }
 
+  const home = await getChildHome(childId);
+
+  if (!home) {
+    redirect("/child-login/expired");
+  }
+
   return (
-    <div className="min-h-screen bg-blue-50 p-6">
-      <div className="max-w-sm mx-auto">
-        <h1 className="text-2xl font-bold text-center text-blue-800 mb-6">
-          ポイントカード
+    <div className="min-h-screen bg-blue-50 pb-8">
+      {/* ヘッダー */}
+      <div className="bg-white border-b px-4 py-3 flex items-center justify-between">
+        <h1 className="text-lg font-bold text-blue-800">
+          {home.childName}のカード
         </h1>
-        <p className="text-gray-500 text-sm text-center">
-          ※ カード表示は順次実装予定
-        </p>
+      </div>
+
+      <div className="max-w-sm mx-auto p-4 space-y-4">
+        {/* ポイント残高カード */}
+        <div className="bg-blue-600 text-white rounded-2xl p-6 text-center shadow-md">
+          {home.activeCardId ? (
+            <>
+              <p className="text-sm opacity-80 mb-1">{home.cardName ?? "ポイントカード"}</p>
+              <p className="text-5xl font-bold mb-1">
+                {(home.pointBalance ?? 0).toLocaleString()}
+              </p>
+              <p className="text-lg opacity-80">ポイント</p>
+            </>
+          ) : (
+            <>
+              <p className="text-4xl mb-2">💳</p>
+              <p className="text-lg opacity-80">カードがありません</p>
+              <p className="text-sm opacity-60 mt-1">
+                保護者にカード発行を依頼してください
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* アクションボタン群 */}
+        {home.activeCardId && (
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              href="/child/checkin"
+              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+            >
+              <span className="text-3xl mb-1">✅</span>
+              <span className="text-sm font-medium text-gray-800">チェックイン</span>
+            </Link>
+            <Link
+              href="/child/benefits"
+              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+            >
+              <span className="text-3xl mb-1">🎁</span>
+              <span className="text-sm font-medium text-gray-800">特典</span>
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );
