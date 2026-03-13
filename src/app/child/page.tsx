@@ -26,6 +26,10 @@ export default async function ChildHomePage() {
         <h1 className="text-lg font-bold text-blue-800">
           {home.childName}のカード
         </h1>
+        <div className="flex items-center gap-2">
+          <Link href="/child/redemptions" className="text-gray-400 hover:text-gray-600 text-xl">🎁</Link>
+          <Link href="/child/settings" className="text-gray-400 hover:text-gray-600 text-xl">⚙️</Link>
+        </div>
       </div>
 
       <div className="max-w-sm mx-auto p-4 space-y-4">
