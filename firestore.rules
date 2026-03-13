@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // T005/T804 で本格実装予定
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
