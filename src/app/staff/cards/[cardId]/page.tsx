@@ -107,6 +107,17 @@ export default function CardDetailPage() {
               <p className="text-xs text-gray-500">カード発行済みの子供</p>
             </div>
           </Link>
+
+          <Link
+            href={`/staff/cards/${cardId}/redemptions`}
+            className="flex items-center gap-3 p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+          >
+            <span className="text-2xl">🎁</span>
+            <div>
+              <p className="font-medium text-gray-900">交換申請</p>
+              <p className="text-xs text-gray-500">特典交換の申請一覧・承認</p>
+            </div>
+          </Link>
         </nav>
       </div>
     </div>

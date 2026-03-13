@@ -8,8 +8,8 @@ import { db } from "@/lib/firebase/client";
 import { createRedemptionRequest } from "@/lib/domain/redemption";
 
 type BenefitData = {
-  name: string;
-  pointCost: number;
+  title: string;
+  requiredPoints: number;
   description?: string;
 };
 
@@ -42,8 +42,8 @@ export default function RedeemPage() {
         childId,
         cardId,
         benefitId,
-        benefitName: benefit.name,
-        pointCost: benefit.pointCost,
+        benefitName: benefit.title,
+        pointCost: benefit.requiredPoints,
       });
       setDone(true);
       setTimeout(() => router.push("/child"), 2000);
@@ -89,12 +89,12 @@ export default function RedeemPage() {
       <div className="max-w-sm mx-auto p-4 space-y-4">
         <div className="bg-white rounded-2xl border p-5 text-center">
           <p className="text-4xl mb-3">🎁</p>
-          <p className="text-xl font-bold text-gray-900 mb-1">{benefit.name}</p>
+          <p className="text-xl font-bold text-gray-900 mb-1">{benefit.title}</p>
           {benefit.description && (
             <p className="text-sm text-gray-500 mb-3">{benefit.description}</p>
           )}
           <p className="text-2xl font-bold text-blue-600">
-            {benefit.pointCost.toLocaleString()}pt
+            {benefit.requiredPoints.toLocaleString()}pt
           </p>
         </div>
 
