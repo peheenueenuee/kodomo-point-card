@@ -82,20 +82,26 @@ service cloud.firestore {
         allow read, write: if isCardOwner(cardId);
       }
 
-      // メンバーシップ: カードオーナーは読み書き、子供の保護者は読み取りのみ
+      // メンバーシップ: カードオーナーは読み書き、子供の保護者は読み・作成可（カード発行）
       match /memberships/{membershipId} {
         allow read: if isCardOwner(cardId) ||
           isChildParent(resource.data.childId);
-        allow write: if isCardOwner(cardId);
+        allow create: if isCardOwner(cardId) ||
+          isChildParent(request.resource.data.childId);
+        allow update, delete: if isCardOwner(cardId);
 
-        // ポイントログ: カードオーナーまたは子供の保護者が読み取り可
-        // 書き込みは Cloud Functions (Admin SDK) のみ → クライアントからは全拒否
+        // ポイントログ: カードオーナーまたは子供の保護者が読み書き可
+        // （クライアントからチェックイン・ポイント付与を行うため）
         match /pointLogs/{logId} {
           allow read: if isCardOwner(cardId) ||
             isChildParent(
               get(/databases/$(database)/documents/pointCards/$(cardId)/memberships/$(membershipId)).data.childId
             );
-          allow write: if false;
+          allow create: if isCardOwner(cardId) ||
+            isChildParent(
+              get(/databases/$(database)/documents/pointCards/$(cardId)/memberships/$(membershipId)).data.childId
+            );
+          allow update, delete: if false;
         }
       }
     }
@@ -113,8 +119,13 @@ service cloud.firestore {
       allow create: if isAuthenticated() &&
         isChildParent(request.resource.data.childId) &&
         request.resource.data.status == 'pending';
-      allow update: if isAuthenticated() &&
-        isCardOwner(resource.data.cardId);
+      // カードオーナー: 承認・却下
+      // 子供の保護者: キャンセル（status を cancelled に変更のみ）
+      allow update: if isAuthenticated() && (
+        isCardOwner(resource.data.cardId) ||
+        (isChildParent(resource.data.childId) &&
+         request.resource.data.status == 'cancelled')
+      );
     }
 
     // ─── デフォルト全拒否 ─────────────────────────────────────────────────────

@@ -496,11 +496,24 @@ describe("/pointCards/{cardId}/memberships/{membershipId}/pointLogs/{logId}", ()
     );
   });
 
-  test("クライアントからのポイントログ書き込みは全拒否", async () => {
-    await assertFails(
+  test("カードオーナーはポイントログを作成できる", async () => {
+    await assertSucceeds(
       setDoc(
         doc(
           authedDb(ownerUid),
+          `pointCards/${cardId}/memberships/${membershipId}/pointLogs`,
+          "log-new"
+        ),
+        { delta: 10, reason: "manual", createdAt: new Date() }
+      )
+    );
+  });
+
+  test("無関係なユーザーはポイントログを書き込み不可", async () => {
+    await assertFails(
+      setDoc(
+        doc(
+          authedDb(otherUid),
           `pointCards/${cardId}/memberships/${membershipId}/pointLogs`,
           "log-new"
         ),

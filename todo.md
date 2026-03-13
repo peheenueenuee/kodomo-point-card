@@ -1,10 +1,10 @@
 # 子供向けポイントカード 実装 TODO
 
 ## 現在やっていること
-- T804: Firestore Security Rules 完成
+- T805: Cloudflare Pages デプロイ設定
 
 ## 次にやること
-- T805: Cloudflare Pages デプロイ設定
+- 完了！（全タスク終了）
 
 ---
 
@@ -88,7 +88,7 @@
 | T801 | 子供向けUI調整（アニメーション等） | ✅ 完了 |
 | T802 | レスポンシブ対応 | ✅ 完了 |
 | T803 | エラーハンドリング統一 | ✅ 完了 |
-| T804 | Firestore Security Rules 完成 | ⬜ 未着手 |
+| T804 | Firestore Security Rules 完成 | ✅ 完了 |
 | T805 | Cloudflare Pages デプロイ設定 | ⬜ 未着手 |
 
 ---
