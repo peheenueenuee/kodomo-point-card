@@ -52,7 +52,7 @@ export default async function ChildHomePage() {
 
         {/* アクションボタン群 */}
         {home.activeCardId && (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <Link
               href="/child/checkin"
               className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
@@ -66,6 +66,13 @@ export default async function ChildHomePage() {
             >
               <span className="text-3xl mb-1">🎁</span>
               <span className="text-sm font-medium text-gray-800">特典</span>
+            </Link>
+            <Link
+              href="/child/calendar"
+              className="flex flex-col items-center justify-center p-4 bg-white rounded-xl border hover:border-blue-400 transition-colors"
+            >
+              <span className="text-3xl mb-1">📅</span>
+              <span className="text-sm font-medium text-gray-800">出席</span>
             </Link>
           </div>
         )}
